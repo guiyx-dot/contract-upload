@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>合同上传 · 起止时间 · 需求说明</title>
+  <style>
+    :root { --bg: #f3f5f7; --ink: #1f1f1f; --sub: #595959; --line: #e6e8eb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 14px; line-height: 1.6; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
+    h1 { margin: 0; font-size: 26px; }
+    h2 { margin: 0 0 12px; font-size: 16px; }
+    .lead { margin: 8px 0 0; color: var(--sub); }
+    .card { background: #fff; border-radius: 12px; padding: 18px; margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: #fafafa; color: var(--sub); font-weight: 550; }
+    td.item, th.item { white-space: nowrap; width: 88px; }
+    figure { margin: 0 0 16px; }
+    figure img { width: 100%; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    figcaption { margin-top: 6px; color: var(--sub); font-size: 12px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>合同上传 · 起止时间</h1>
+    <p class="lead">数字中台「商户中心 → 商户管理」里的合同上传。选择合同改为不必填。上线时协助运营做初始化，把历史商户的合同开始时间、结束时间维护进系统。</p>
+
+    <section class="card">
+      <h2>改动内容</h2>
+      <figure>
+        <img src="assets/contract-upload/01-dialog.png" alt="新增商户页的合同上传弹窗" />
+        <figcaption>新增商户，合同管理里的合同上传。现在「选择合同」带星号，不选文件不能确定。这次去掉必填。起止时间仍必填。</figcaption>
+      </figure>
+      <table>
+        <thead><tr><th class="item">项</th><th>现在</th><th>改为</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="item">选择合同</td>
+            <td>必填。不选文件不能确定</td>
+            <td>非必填。只填起止时间、不选文件，也可以确定</td>
+          </tr>
+          <tr>
+            <td class="item">起止时间</td>
+            <td>必填。开始日期到结束日期</td>
+            <td>仍必填。写入列表的合同起期、合同止期</td>
+          </tr>
+          <tr>
+            <td class="item">合同附件</td>
+            <td>随合同文件一起有</td>
+            <td>没传文件时这一列为空。文件格式仍是 jpg、png、pdf，小于 20M</td>
+          </tr>
+          <tr>
+            <td class="item">历史商户</td>
+            <td>已有商户的合同开始、结束时间不在系统里</td>
+            <td>上线时协助运营做一次初始化，把这些商户的合同开始时间、结束时间维护进系统。没有合同文件的，只记起止时间</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</body>
+</html>
