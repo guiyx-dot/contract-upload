@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>合同上传 · 起止时间 · 需求说明</title>
   <style>
-    :root { --bg: #f3f5f7; --ink: #1f1f1f; --sub: #595959; --line: #e6e8eb; }
+    :root { --bg: #f3f5f7; --ink: #1f1f1f; --sub: #595959; --line: #e6e8eb; --teal: #2ec9c0; }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--bg); color: var(--ink); font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 14px; line-height: 1.6; }
     .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
@@ -16,23 +16,84 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
     th { background: #fafafa; color: var(--sub); font-weight: 550; }
-    td.item, th.item { white-space: nowrap; width: 88px; }
+    td.item, th.item { white-space: nowrap; width: 108px; }
     figure { margin: 0 0 16px; }
-    figure img { width: 100%; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
-    figcaption { margin-top: 6px; color: var(--sub); font-size: 12px; line-height: 1.5; }
+    figure img { width: 100%; max-width: 760px; border: 1px solid var(--line); border-radius: 8px; background: #fff; display: block; }
+    .stage { margin-top: 8px; background: #f5f6f8; border-radius: 10px; padding: 28px 16px 20px; }
+    .dialog { width: 640px; max-width: 100%; margin: 0 auto; background: #fff; border-radius: 4px; box-shadow: 0 8px 28px rgba(20, 24, 36, 0.08); padding: 16px 22px 20px; }
+    .dhead { display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+    .dhead span { color: #bfbfbf; font-weight: 400; }
+    .block { padding-top: 8px; }
+    .block + .block { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .rowlab { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 14px; }
+    .rowlab > b { width: 88px; flex: none; font-weight: 500; padding-top: 8px; }
+    .rowlab em { color: #ff4d4f; font-style: normal; margin-right: 2px; }
+    .dates { flex: 1; display: flex; align-items: center; gap: 8px; border: 1px solid #e6e8eb; border-radius: 4px; padding: 0 10px; height: 36px; }
+    .dates input { border: 0; outline: 0; flex: 1; min-width: 0; font-size: 13px; color: #262626; background: transparent; }
+    .dates i { color: #bfbfbf; font-style: normal; }
+    .upload { flex: 1; height: 148px; background: #f7f8fb; border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #8c8c8c; cursor: pointer; }
+    .upload svg { width: 36px; height: 36px; }
+    .upload strong { margin-top: 8px; font-weight: 400; color: #8c8c8c; }
+    .upload .name { margin-top: 6px; color: var(--teal); font-size: 13px; }
+    .err { margin: -8px 0 8px 96px; color: #ff4d4f; font-size: 12px; }
+    .tools { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+    .add, .del { border: 0; background: transparent; color: var(--teal); cursor: pointer; font-size: 13px; padding: 0; }
+    .del { color: #ff4d4f; }
+    .ok { margin-top: 16px; height: 32px; padding: 0 18px; border: 0; border-radius: 4px; background: var(--teal); color: #fff; cursor: pointer; }
+    .result { width: 640px; max-width: 100%; margin: 14px auto 0; background: #fff; border-radius: 8px; padding: 12px 16px; font-size: 13px; }
+    .result b { font-weight: 600; }
+    .tianji { margin-top: 14px; display: flex; min-height: 420px; border-radius: 12px; overflow: hidden; background: linear-gradient(180deg, #eef6ff 0%, #f7f9fc 40%, #f3f6fb 100%); border: 1px solid #e6eef8; }
+    .tianji .side { width: 92px; flex: none; padding: 16px 10px; }
+    .tianji .logo { font-size: 13px; font-weight: 650; color: #1d4e89; margin-bottom: 18px; }
+    .tianji .group { margin: 10px 10px 4px; color: #8aa0b8; font-size: 12px; }
+    .tianji .nav { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: #5c6b80; border-radius: 8px; padding: 8px 10px; margin-bottom: 4px; font-size: 13px; }
+    .tianji .nav.on { background: #2f80ff; color: #fff; }
+    .tianji .main { flex: 1; padding: 16px 16px 18px 0; }
+    .storeline { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: 650; }
+    .mark { width: 28px; height: 28px; border-radius: 8px; background: #2f80ff; color: #fff; display: grid; place-items: center; font-size: 13px; }
+    .tabs { display: flex; gap: 8px; background: rgba(255,255,255,.72); border-radius: 12px; padding: 6px; margin-bottom: 12px; }
+    .tabs span { padding: 6px 14px; border-radius: 8px; color: #5c6b80; font-size: 13px; }
+    .tabs .on { background: #fff; color: #1f1f1f; box-shadow: 0 1px 4px rgba(20,40,80,.06); }
+    .sheetbox { background: #fff; border-radius: 12px; padding: 14px 14px 8px; }
+    .sheetbox table { margin: 0; }
+    .sheetbox td.store { vertical-align: middle; background: #f7fbff; font-weight: 550; }
+    .file { color: #2f80ff; }
+    .form { margin-top: 14px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px 8px; }
+    .fline { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+    .fline > span { width: 72px; flex: none; padding-top: 6px; color: #262626; }
+    .upbtn { height: 32px; padding: 0 14px; border: 0; border-radius: 4px; background: #2ec9c0; color: #fff; font-size: 13px; }
+    .ctable { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .ctable th { background: #f5f7fa; color: #8c8c8c; font-weight: 400; text-align: center; }
+    .ctable td { text-align: center; color: #bfbfbf; }
+    .selects { margin: 6px 0 8px; }
+    .selects label { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .selects label span { width: 72px; color: #262626; }
+    .selects select { width: 220px; height: 32px; border: 1px solid #e6e8eb; border-radius: 4px; padding: 0 8px; color: #262626; background: #fff; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <h1>合同上传 · 起止时间</h1>
-    <p class="lead">数字中台「商户中心 → 商户管理」里的合同上传。选择合同改为不必填。上线时协助运营做初始化，把历史商户的合同开始时间、结束时间维护进系统。商户管理导出带上开始日期、结束日期。</p>
+    <p class="lead">数字中台「商户中心 → 商户管理」。选择合同改为非必填，同一个商户可以上传多份合同。商户管理新增签约类型、签约状态。合同开始时间、合同结束时间、签约类型、签约状态都进列表，可在设置可见字段里配置，并可导出。天玑「运营分析 → 客户分析 → 合同管理」按份展示，一家门店对多份合同，相同门店名称合并。集团下多家门店按门店分段合并。</p>
+
+    <section class="card">
+      <h2>当前弹窗</h2>
+      <figure>
+        <img src="assets/contract-upload/02-current.png" alt="合同上传弹窗" />
+      </figure>
+    </section>
+
+    <section class="card">
+      <h2>改为</h2>
+      <p class="lead">选择合同去掉星号，不选文件也可以确定。起止时间仍要填。点「添加一份合同」再加一份，每一份各有起止时间和合同文件。</p>
+      <div class="stage">
+        <div class="dialog" id="dialog"></div>
+        <div class="result" id="result" hidden></div>
+      </div>
+    </section>
 
     <section class="card">
       <h2>改动内容</h2>
-      <figure>
-        <img src="assets/contract-upload/01-dialog.png" alt="新增商户页的合同上传弹窗" />
-        <figcaption>新增商户，合同管理里的合同上传。现在「选择合同」带星号，不选文件不能确定。这次去掉必填。起止时间仍必填。</figcaption>
-      </figure>
       <table>
         <thead><tr><th class="item">项</th><th>现在</th><th>改为</th></tr></thead>
         <tbody>
@@ -43,18 +104,43 @@
           </tr>
           <tr>
             <td class="item">起止时间</td>
-            <td>必填。开始日期到结束日期</td>
-            <td>仍必填。写入列表的合同起期、合同止期</td>
+            <td>必填。一份合同一组开始日期、结束日期</td>
+            <td>仍必填。每一份合同各填一组</td>
           </tr>
           <tr>
-            <td class="item">合同附件</td>
-            <td>随合同文件一起有</td>
-            <td>没传文件时这一列为空。文件格式仍是 jpg、png、pdf，小于 20M</td>
+            <td class="item">多份合同</td>
+            <td>一次上传一份</td>
+            <td>可以继续添加。每一份单独记开始时间、结束时间和合同文件</td>
+          </tr>
+          <tr>
+            <td class="item">列表取值</td>
+            <td>列表上是一组合同起期、合同止期</td>
+            <td>合同开始时间取最后一份上传合同的开始时间。合同结束时间取全部合同里最晚的结束时间。列表展示这两个值</td>
           </tr>
           <tr>
             <td class="item">导出</td>
-            <td>商户管理导出没有合同开始日期、结束日期</td>
-            <td>导出带上开始日期、结束日期，对应列表上的合同起期、合同止期</td>
+            <td>导出没有合同开始时间、结束时间</td>
+            <td>导出合同开始时间、合同结束时间，取值和列表相同：最后一份的开始时间，以及最晚的结束时间</td>
+          </tr>
+          <tr>
+            <td class="item">可见字段</td>
+            <td>设置可见字段里没有合同时间</td>
+            <td>合同开始时间、合同结束时间可勾选是否在列表展示</td>
+          </tr>
+          <tr>
+            <td class="item">签约类型</td>
+            <td>商户管理没有这一项</td>
+            <td>新增，放在合同列表下方。选项：单店签约、集团签约。列表展示，设置可见字段可配置，导出带上</td>
+          </tr>
+          <tr>
+            <td class="item">签约状态</td>
+            <td>商户管理没有这一项</td>
+            <td>新增，放在签约类型下方。选项：新签、续签。列表展示，设置可见字段可配置，导出带上</td>
+          </tr>
+          <tr>
+            <td class="item">天玑</td>
+            <td>客户分析没有合同管理</td>
+            <td>运营分析 → 客户分析新增「合同管理」。一家门店对多份合同。相同门店名称合并展示。集团下有多家门店时，按门店分段合并</td>
           </tr>
           <tr>
             <td class="item">历史商户</td>
@@ -64,6 +150,228 @@
         </tbody>
       </table>
     </section>
+
+    <section class="card">
+      <h2>签约类型、签约状态</h2>
+      <p class="lead">放在合同列表下方。签约类型在上，签约状态在下。</p>
+      <figure>
+        <img src="assets/contract-upload/04-merchant-contract.png" alt="商户资料里的合同管理" />
+      </figure>
+      <div class="form" aria-label="合同列表下方的签约字段">
+        <div class="fline">
+          <span>合同管理</span>
+          <button class="upbtn" type="button">合同上传</button>
+        </div>
+        <table class="ctable">
+          <thead>
+            <tr>
+              <th>合同编号</th>
+              <th>合同起期</th>
+              <th>合同止期</th>
+              <th>合同附件</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="5">暂无数据</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="selects">
+          <label><span>签约类型</span>
+            <select>
+              <option>单店签约</option>
+              <option>集团签约</option>
+            </select>
+          </label>
+          <label><span>签约状态</span>
+            <select>
+              <option>新签</option>
+              <option>续签</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>天玑 · 合同管理</h2>
+      <p class="lead">位置在天玑「运营分析 → 客户分析」，和基础分析、发放分析、商品分析并列。集团下可以有多家门店。同一门店的多份合同，门店名称合并成一格。</p>
+      <figure>
+        <img src="assets/contract-upload/03-tianji.png" alt="天玑客户分析，合同管理页签" />
+      </figure>
+      <div class="tianji" aria-label="天玑合同管理示意">
+        <div class="side">
+          <div class="logo">天玑</div>
+          <div class="nav">团队管理</div>
+          <div class="nav">任务分析</div>
+          <div class="group">运营分析</div>
+          <div class="nav on">客户分析</div>
+          <div class="nav">派发分析</div>
+          <div class="nav">结果分析</div>
+          <div class="nav">商户分析</div>
+        </div>
+        <div class="main">
+          <div class="storeline"><span class="mark">东</span>东贸汽车集团</div>
+          <div class="tabs">
+            <span>基础分析</span>
+            <span>发放分析</span>
+            <span>商品分析</span>
+            <span class="on">合同管理</span>
+          </div>
+          <div class="sheetbox">
+            <table>
+              <thead>
+                <tr>
+                  <th>门店名称</th>
+                  <th>合同序号</th>
+                  <th>开始时间</th>
+                  <th>结束时间</th>
+                  <th>合同文件</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="store" rowspan="2">杭州东贸汽车配件有限公司</td>
+                  <td>1</td>
+                  <td>2024-04-01</td>
+                  <td>2025-03-31</td>
+                  <td class="file">东贸合同-1.pdf</td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td>2025-04-01</td>
+                  <td>2026-03-31</td>
+                  <td class="file">东贸合同-2.pdf</td>
+                </tr>
+                <tr>
+                  <td class="store" rowspan="2">宁波东贸汽车配件有限公司</td>
+                  <td>1</td>
+                  <td>2024-06-01</td>
+                  <td>2025-05-31</td>
+                  <td class="file">宁波合同-1.pdf</td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td>2025-06-01</td>
+                  <td>2026-05-31</td>
+                  <td>—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
+  <script>
+    const blocks = [{ start: "", end: "", file: "" }];
+    const dialog = document.getElementById("dialog");
+    const result = document.getElementById("result");
+
+    function render() {
+      dialog.innerHTML = "";
+      const head = document.createElement("div");
+      head.className = "dhead";
+      head.innerHTML = "<div>合同上传</div><span>×</span>";
+      dialog.appendChild(head);
+
+      blocks.forEach((block, index) => {
+        const box = document.createElement("div");
+        box.className = "block";
+        box.innerHTML =
+          '<div class="rowlab"><b><em>*</em>起止时间</b><div class="dates">' +
+          '<input type="date" data-k="start" />' +
+          '<i>-</i>' +
+          '<input type="date" data-k="end" />' +
+          "</div></div>" +
+          (block.bad ? '<div class="err">请填写起止时间</div>' : "") +
+          '<div class="rowlab"><b>选择合同</b><div class="upload" data-act="file">' +
+          '<svg viewBox="0 0 48 48" fill="none"><rect x="12" y="8" width="24" height="32" rx="2" stroke="#2ec9c0" stroke-width="2"/><path d="M18 20h12M18 26h12M18 32h8" stroke="#2ec9c0" stroke-width="2"/></svg>' +
+          "<strong>选择合同文件</strong>" +
+          (block.file ? '<div class="name"></div>' : "") +
+          "</div></div>";
+        const name = box.querySelector(".name");
+        if (name) name.textContent = block.file;
+        box.querySelector('[data-k="start"]').value = block.start;
+        box.querySelector('[data-k="end"]').value = block.end;
+        box.querySelectorAll("input").forEach((input) => {
+          input.addEventListener("change", () => {
+            block[input.dataset.k] = input.value;
+            block.bad = false;
+          });
+        });
+        box.querySelector('[data-act="file"]').addEventListener("click", () => {
+          const picker = document.createElement("input");
+          picker.type = "file";
+          picker.accept = ".jpg,.jpeg,.png,.pdf";
+          picker.addEventListener("change", () => {
+            const file = picker.files && picker.files[0];
+            block.file = file ? file.name : "";
+            render();
+          });
+          picker.click();
+        });
+        if (blocks.length > 1) {
+          const del = document.createElement("button");
+          del.className = "del";
+          del.type = "button";
+          del.textContent = "删除这一份";
+          del.addEventListener("click", () => {
+            blocks.splice(index, 1);
+            result.hidden = true;
+            render();
+          });
+          box.appendChild(del);
+        }
+        dialog.appendChild(box);
+      });
+
+      const tools = document.createElement("div");
+      tools.className = "tools";
+      const add = document.createElement("button");
+      add.className = "add";
+      add.type = "button";
+      add.textContent = "添加一份合同";
+      add.addEventListener("click", () => {
+        blocks.push({ start: "", end: "", file: "" });
+        result.hidden = true;
+        render();
+      });
+      const ok = document.createElement("button");
+      ok.className = "ok";
+      ok.type = "button";
+      ok.textContent = "确定";
+      ok.addEventListener("click", confirm);
+      tools.appendChild(add);
+      tools.appendChild(ok);
+      dialog.appendChild(tools);
+    }
+
+    function confirm() {
+      let bad = false;
+      blocks.forEach((block) => {
+        block.bad = !block.start || !block.end;
+        if (block.bad) bad = true;
+      });
+      if (bad) {
+        result.hidden = true;
+        render();
+        return;
+      }
+      const last = blocks[blocks.length - 1];
+      const latestEnd = blocks.map((block) => block.end).sort().at(-1);
+      const empty = blocks.filter((block) => !block.file).length;
+      result.hidden = false;
+      result.innerHTML =
+        "<div>已保存 " + blocks.length + " 份。" +
+        (empty ? "其中 " + empty + " 份没有合同文件，也可以保存。" : "每份都有合同文件。") +
+        "</div><div>列表和导出的合同开始时间：<b>" + last.start + "</b>（最后一份上传合同的开始时间）</div>" +
+        "<div>列表和导出的合同结束时间：<b>" + latestEnd + "</b>（全部合同里最晚的结束时间）</div>";
+    }
+
+    render();
+  </script>
 </body>
 </html>
